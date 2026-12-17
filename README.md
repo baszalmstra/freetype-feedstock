@@ -1,11 +1,11 @@
-About freetype-split-feedstock
-==============================
+About freetype-feedstock
+========================
 
 Feedstock license: [BSD-3-Clause](https://github.com/conda-forge/freetype-feedstock/blob/main/LICENSE.txt)
 
 
-About freetype-split
---------------------
+About freetype
+--------------
 
 Home: https://www.freetype.org/
 
@@ -22,22 +22,30 @@ FreeType is designed to be small, efficient, highly customizable and portable wh
 About libfreetype
 -----------------
 
-
+Home: https://www.freetype.org/
 
 Package license: GPL-2.0-only OR FTL
 
 Summary: The libfreetype runtime library.
+
+Development: http://git.savannah.gnu.org/cgit/freetype/
+
+Documentation: http://freetype.sourceforge.net/freetype2/documentation.html
 
 This is a runtime meta-package only. Developers should install freetype to build with libfreetype.
 
 About libfreetype6
 ------------------
 
-
+Home: https://www.freetype.org/
 
 Package license: GPL-2.0-only OR FTL
 
 Summary: The libfreetype runtime library.
+
+Development: http://git.savannah.gnu.org/cgit/freetype/
+
+Documentation: http://freetype.sourceforge.net/freetype2/documentation.html
 
 This is a runtime package only. Developers should install freetype to build with libfreetype.
 
@@ -96,10 +104,10 @@ Current release info
 | [![Conda Recipe](https://img.shields.io/badge/recipe-libfreetype-green.svg)](https://anaconda.org/conda-forge/libfreetype) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/libfreetype.svg)](https://anaconda.org/conda-forge/libfreetype) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/libfreetype.svg)](https://anaconda.org/conda-forge/libfreetype) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/libfreetype.svg)](https://anaconda.org/conda-forge/libfreetype) |
 | [![Conda Recipe](https://img.shields.io/badge/recipe-libfreetype6-green.svg)](https://anaconda.org/conda-forge/libfreetype6) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/libfreetype6.svg)](https://anaconda.org/conda-forge/libfreetype6) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/libfreetype6.svg)](https://anaconda.org/conda-forge/libfreetype6) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/libfreetype6.svg)](https://anaconda.org/conda-forge/libfreetype6) |
 
-Installing freetype-split
-=========================
+Installing freetype
+===================
 
-Installing `freetype-split` from the `conda-forge` channel can be achieved by adding `conda-forge` to your channels with:
+Installing `freetype` from the `conda-forge` channel can be achieved by adding `conda-forge` to your channels with:
 
 ```
 conda config --add channels conda-forge
@@ -228,17 +236,17 @@ Terminology
                   produce the finished article (built conda distributions)
 
 
-Updating freetype-split-feedstock
-=================================
+Updating freetype-feedstock
+===========================
 
-If you would like to improve the freetype-split recipe or build a new
+If you would like to improve the freetype recipe or build a new
 package version, please fork this repository and submit a PR. Upon submission,
 your changes will be run on the appropriate platforms to give the reviewer an
 opportunity to confirm that the changes result in a successful build. Once
 merged, the recipe will be re-built and uploaded automatically to the
 `conda-forge` channel, whereupon the built conda packages will be available for
 everybody to install and use from the `conda-forge` channel.
-Note that all branches in the conda-forge/freetype-split-feedstock are
+Note that all branches in the conda-forge/freetype-feedstock are
 immediately built and any created packages are uploaded, so PRs should be based
 on branches in forks, and branches in the main repository should only be used to
 build distinct package versions.
