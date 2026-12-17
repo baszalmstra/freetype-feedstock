@@ -1,0 +1,171 @@
+context:
+  version: "2.15.0"
+  # https://github.com/freetype/freetype/blob/master/docs/VERSIONS.TXT
+  so_name: "6.20.7"
+  so_name_major: ${{ (so_name | split("."))[0] }}
+
+recipe:
+  name: freetype-split
+  version: ${{ version }}
+
+source:
+  url: https://download.savannah.gnu.org/releases/freetype/freetype-${{ version }}.tar.gz
+  sha256: 9186627467a616d9a9e3e574748ac0c45fa77398e6364edef3041a8ba8d92f64
+
+build:
+  number: 1
+
+outputs:
+  - staging:
+      name: freetype-build
+    requirements:
+      build:
+        - ${{ compiler("c") }}
+        - ${{ stdlib("c") }}
+        - if: win
+          then:
+            - cmake
+            - ninja
+          else:
+            - make
+            - libtool
+        - pkgconf
+      host:
+        - libpng
+        - zlib
+    build:
+      script: build
+
+  # Everything needed to build against libfreetype (scripts in bin are for build config)
+  - package:
+      name: freetype
+    inherit:
+      from: freetype-build
+      run_exports: false
+    build:
+      files:
+        include:
+          - "**/*"
+        exclude:
+          - if: win
+            then: Library/bin/*.dll
+          # versioned libs
+          - if: osx
+            then: lib/lib*.*.dylib
+          - if: linux
+            then: lib/lib*.so.*
+          # static libs
+          - if: unix
+            then: lib/lib*.a
+    requirements:
+      host:
+        - ${{ pin_subpackage("libfreetype", exact=True) }}
+        - ${{ pin_subpackage("libfreetype" ~ so_name_major, exact=True) }}
+      run:
+        - ${{ pin_subpackage("libfreetype", exact=True) }}
+        - ${{ pin_subpackage("libfreetype" ~ so_name_major, exact=True) }}
+        # for pkg-config metadata
+        - if: win
+          then: zlib
+      # https://abi-laboratory.pro/tracker/timeline/freetype/
+      run_exports:
+        - ${{ pin_subpackage("libfreetype", upper_bound=None) }}
+        - ${{ pin_subpackage("libfreetype" ~ so_name_major, upper_bound=None) }}
+    tests:
+      - package_contents:
+          files:
+            exists:
+              # headers
+              - if: unix
+                then: include/freetype2/freetype/freetype.h
+                else: Library/include/freetype/freetype.h
+              # access to shared libraries (symlink resp. import lib; impl. is in libfreetype)
+              - if: linux
+                then: lib/libfreetype.so
+              - if: osx
+                then: lib/libfreetype.dylib
+              - if: win
+                then: Library/lib/freetype.lib
+              # metadata
+              - if: unix
+                then: lib/pkgconfig/freetype2.pc
+                else:
+                  - Library/lib/pkgconfig/freetype2.pc
+                  - Library/lib/cmake/freetype/freetype-config.cmake
+            not_exists:
+              # absence of static libraries
+              - if: unix
+                then: lib/libfreetype.a
+      - requirements:
+          run:
+            - pkg-config
+        script:
+          - if: unix
+            then: ${PREFIX}/bin/freetype-config --version
+          # test pkg-config metadata is satisfied
+          - pkg-config --print-errors freetype2
+
+  - package:
+      name: libfreetype
+    requirements:
+      run:
+        - ${{ pin_subpackage("libfreetype" ~ so_name_major, upper_bound=None) }}
+    about:
+      license: GPL-2.0-only OR FTL
+      summary: The libfreetype runtime library.
+      description: >-
+        This is a runtime meta-package only. Developers should install freetype to build with libfreetype.
+
+  # Only what's needed for run_exports downstream
+  - package:
+      name: libfreetype${{ so_name_major }}
+    inherit: freetype-build
+    build:
+      files:
+        - if: win
+          then: Library/bin/*.dll
+        - if: osx
+          then: lib/lib*.*.dylib
+        - if: linux
+          then: lib/lib*.so.*
+    requirements:
+      # Pre-split versions of freetype don't know about libfreetypeX, so constrain
+      # them from being installed to prevent clobber.
+      run_constraints:
+        - freetype >=${{ version }}
+    tests:
+      - package_contents:
+          files:
+            - if: osx
+              then: lib/libfreetype.${{ so_name_major }}.dylib
+            - if: linux
+              then:
+                - lib/libfreetype.so.${{ so_name_major }}
+                - lib/libfreetype.so.${{ so_name }}
+            - if: win
+              then: Library/bin/freetype.dll
+    about:
+      license: GPL-2.0-only OR FTL
+      summary: The libfreetype runtime library.
+      description: >-
+        This is a runtime package only. Developers should install freetype to build with libfreetype.
+
+about:
+  homepage: https://www.freetype.org/
+  license: GPL-2.0-only OR FTL
+  license_file:
+    - docs/GPLv2.TXT
+    - docs/FTL.TXT
+  summary: A Free, High-Quality, and Portable Font Engine
+  description: >-
+    FreeType is designed to be small, efficient, highly customizable and portable while capable of producing high-quality output (glyph images) of most vector and bitmap font formats.
+  documentation: http://freetype.sourceforge.net/freetype2/documentation.html
+  repository: http://git.savannah.gnu.org/cgit/freetype/
+
+extra:
+  feedstock-name: freetype
+  recipe-maintainers:
+    - ccordoba12
+    - msarahan
+    - ocefpaf
+    - carterbox
