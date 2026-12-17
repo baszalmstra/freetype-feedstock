@@ -132,7 +132,7 @@ outputs:
       # Pre-split versions of freetype don't know about libfreetypeX, so constrain
       # them from being installed to prevent clobber.
       run_constraints:
-        - freetype >=${{ version }}
+        - freetype >=2.13.3
     tests:
       - package_contents:
           files:
